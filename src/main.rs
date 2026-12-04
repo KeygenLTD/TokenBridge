@@ -1,5 +1,6 @@
 mod provider;
 mod patch;
+mod runner;
 mod workspace;
 use anyhow::{Result, ensure};
 use serde_json::{Value,json};
@@ -21,10 +22,15 @@ async fn main() -> Result<()> {
         let response=match method {
             "initialize"=>json!({"jsonrpc":"2.0","id":id,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"tokenbridge","version":env!("CARGO_PKG_VERSION")}}}),
             "ping"=>json!({"jsonrpc":"2.0","id":id,"result":{}}),
-            "tools/list"=>json!({"jsonrpc":"2.0","id":id,"result":{"tools":[{"name":"delegate_code","description":"Send an authorized bounded coding task to NVIDIA and return a proposed patch; does not modify files.","inputSchema":{"type":"object","properties":{"task":{"type":"string"},"files":{"type":"array","items":{"type":"string"}},"authorize_external_transfer":{"type":"boolean"}},"required":["task","files","authorize_external_transfer"]}},{"name":"stage_patch","description":"Apply a reviewed Rust patch in a detached Git worktree; does not execute code.","inputSchema":{"type":"object","properties":{"patch":{"type":"string"},"approved":{"type":"boolean"}},"required":["patch","approved"]}}]}}),
+            "tools/list"=>json!({"jsonrpc":"2.0","id":id,"result":{"tools":[{"name":"delegate_code","description":"Send an authorized bounded coding task to NVIDIA and return a proposed patch; does not modify files.","inputSchema":{"type":"object","properties":{"task":{"type":"string"},"files":{"type":"array","items":{"type":"string"}},"authorize_external_transfer":{"type":"boolean"}},"required":["task","files","authorize_external_transfer"]}},{"name":"stage_patch","description":"Apply a reviewed Rust patch in a detached Git worktree; does not execute code.","inputSchema":{"type":"object","properties":{"patch":{"type":"string"},"approved":{"type":"boolean"}},"required":["patch","approved"]}},{"name":"test_worktree","description":"Run offline Rust tests in a restricted Docker container.","inputSchema":{"type":"object","properties":{"workspace":{"type":"string"},"approved":{"type":"boolean"}},"required":["workspace","approved"]}}]}}),
             "tools/call"=>{
                 let result:Result<Value>=async {
                     let a=&msg["params"]["arguments"];
+                    if msg["params"]["name"]=="test_worktree" {
+                        ensure!(a["approved"]==true && std::env::var("TOKENBRIDGE_ALLOW_TEST").as_deref()==Ok("1"),"test execution not authorized");
+                        let path=a["workspace"].as_str().ok_or_else(||anyhow::anyhow!("missing workspace"))?;
+                        return runner::test(std::path::Path::new(path));
+                    }
                     if msg["params"]["name"]=="stage_patch" {
                         ensure!(a["approved"]==true && std::env::var("TOKENBRIDGE_ALLOW_PATCH").as_deref()==Ok("1"),"patch application not authorized");
                         let diff=a["patch"].as_str().ok_or_else(||anyhow::anyhow!("missing patch"))?;
