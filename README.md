@@ -31,6 +31,25 @@ The proposed workflow:
 4. TokenBridge validates and applies approved patches in an isolated workspace, then runs authorized tests.
 5. The primary agent receives concise diagnostics, usage metrics and review information.
 
+## Implementation and verification status
+
+[![Rust checks](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml)
+
+The following results were confirmed in [CI run #7](https://github.com/KeygenLTD/TokenBridge/actions/runs/47353391274). The badge above tracks newer runs.
+
+| Component | Status |
+| --- | --- |
+| Rust compilation | Passed |
+| MCP stdio protocol and authorization checks | Passed |
+| Restricted patch path validation | Passed |
+| Persistent daily request quota | Passed |
+| Git worktree patch application | Passed; original source remained unchanged |
+| Docker offline compilation | Passed for the integration fixture |
+| Docker test executable | Failed in run #7: permission denied; executable tmpfs option corrected, awaiting retest |
+| NVIDIA and optional OpenAI adapters | Implemented; live API calls not verified |
+| Parallel task delegation and overlap detection | Implemented; live verification pending |
+| Codex end-to-end and token savings | Not yet verified |
+
 ## Design goals
 
 | Capability | Intended approach |
@@ -46,14 +65,16 @@ The proposed workflow:
 
 ## Roadmap
 
-- [ ] Rust workspace and MCP transport
+- [x] Rust core compilation and MCP stdio protocol / authorization tests
 - [ ] NVIDIA provider adapter and live API validation
 - [ ] Scoped repository context and secret filtering
-- [ ] Patch validation and isolated execution
+- [x] Restricted patch-path validation and Git worktree integration test
+- [ ] Complete sandbox runtime verification
 - [ ] Real compilation, test execution and diagnostics
 - [ ] Codex end-to-end integration
 - [ ] Token, latency and cost measurement against a direct-agent baseline
-- [ ] Multi-provider routing, quota enforcement and parallel tasks
+- [x] Persistent daily request quota test
+- [ ] Live multi-provider routing and parallel task validation
 - [ ] Security review and first release
 
 ## Security model
@@ -62,7 +83,29 @@ External model output is untrusted. The bridge must enforce workspace boundaries
 
 ## Getting started
 
-See [development and setup instructions](docs/development.md). No API key is required to read the documentation or run the offline protocol tests.
+### Build and test
+
+```bash
+git clone https://github.com/KeygenLTD/TokenBridge.git
+cd TokenBridge
+cargo build --release
+cargo test --all-targets
+```
+
+Rust 1.89+ (current stable recommended) and Git are required. The repository is private; cloning requires access. Linux, Docker and GNU timeout are required for the sandbox runner. The container integration test executes when TOKENBRIDGE_CI_TEST_IMAGE is configured.
+
+Configure a local MCP server using the built executable, TOKENBRIDGE_ROOT, the authorized provider's exact model ID and a securely supplied API key. See [full setup and environment variables](docs/development.md). No credentials are required for the offline protocol tests.
+
+### MCP tools
+
+| Tool | Action |
+| --- | --- |
+| delegate_code | Request one bounded coding task |
+| delegate_batch | Request up to four independent tasks concurrently |
+| stage_patch | Apply an approved patch to a detached Git worktree |
+| test_worktree | Compile and test the worktree in an offline Docker container |
+
+No automatic main-branch merge or paid provider fallback.
 
 ## License & ownership
 

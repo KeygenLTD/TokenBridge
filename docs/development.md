@@ -18,3 +18,7 @@ Tools: delegate_code returns a patch and actual provider-reported usage; delegat
 The local operator's explicit configuration is the authorization boundary; a boolean supplied by an agent is not human consent on its own.
 
 Verification still required: actual NVIDIA and OpenAI requests with authorized credentials, Codex client end-to-end, Docker sandbox runtime, comprehensive security review, and measured baseline token/cost savings. Provider usage is not Codex usage. No savings claim or release readiness is asserted.
+
+## Sandbox execution note
+
+The scratch tmpfs is explicitly executable (exec) so Cargo can run compiled test binaries. It remains size-limited, nosuid and nodev; network and capabilities remain restricted and the source mount remains read-only. CI run #7 proved compilation and patch staging but failed on execution before this correction.
