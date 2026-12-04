@@ -1,89 +1,49 @@
 <p align="center"><img src="assets/banner.svg" alt="TokenBridge — Think smarter. Code cheaper." width="100%"></p>
 
-<p align="center"><b>Keep the reasoning. Delegate the implementation.</b></p>
-<p align="center">
-  <img alt="Language: Rust" src="https://img.shields.io/badge/Language-Rust-orange?style=flat-square&amp;logo=rust">
-  <img alt="Protocol: MCP" src="https://img.shields.io/badge/Protocol-MCP-0d9488?style=flat-square">
-  <img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square">
-  <img alt="Status: Development" src="https://img.shields.io/badge/Status-Development-yellow?style=flat-square">
-</p>
+<p align="center"><a href="README.tr.md">Türkçe</a> · <b>English</b> · <a href="https://keygen.ltd">Keygen LTD</a></p>
 
-<p align="center"><b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="https://keygen.ltd">Keygen LTD</a></p>
+<p align="center"><img alt="Rust" src="https://img.shields.io/badge/Rust-2024-orange?logo=rust"> <img alt="MCP stdio" src="https://img.shields.io/badge/MCP-stdio-0d9488"> <img alt="GPL v3" src="https://img.shields.io/badge/License-GPLv3-blue"></p>
 
-> [!IMPORTANT]
-> TokenBridge is under development. The Rust implementation is in this repository; live provider and Codex integration, sandbox runtime and measured savings remain unverified.
+# TokenBridge
 
-## Why TokenBridge?
+**Keep the reasoning. Delegate the implementation.** TokenBridge is a local Rust MCP server that lets a coding agent delegate bounded Rust implementation tasks to external AI models, while retaining review and architectural control.
 
-AI coding agents can spend substantial context on repetitive implementation work. TokenBridge aims to let a primary agent retain architectural control while delegating bounded coding tasks to external models through a local Rust-native MCP server.
+![Architecture](assets/architecture.svg)
 
-The goal is lower primary-model token usage, not zero token consumption. External inference may have quotas, costs and data-handling restrictions.
+## What it does
 
-## Architecture
+- Sends selected source files and a task to an explicitly authorized model.
+- Returns a unified Git patch, provider-reported token usage and request latency.
+- Delegates up to four independent tasks in parallel and reports overlapping patch paths.
+- Applies reviewed Rust patches to detached Git worktrees, without modifying the primary working tree.
+- Runs offline Cargo tests in a restricted Docker container.
+- Enforces per-process and persistent daily request limits.
 
-![Proposed architecture: Codex delegates through a Rust MCP bridge to Nemotron; patches are applied and tested locally, with compact results returned to Codex.](assets/architecture.svg)
+TokenBridge is not a Codex replacement, transparent API proxy or zero-token solution. The agent still uses its own tokens for planning, tool calls and review. Model usage and pricing depend on the provider.
 
-The proposed workflow:
+## Model providers
 
-1. Codex defines a task and its acceptance criteria.
-2. TokenBridge selects an authorized provider and sends only the necessary context.
-3. The external model proposes code changes.
-4. TokenBridge validates and applies approved patches in an isolated workspace, then runs authorized tests.
-5. The primary agent receives concise diagnostics, usage metrics and review information.
+| Provider | Configuration | Status |
+| --- | --- | --- |
+| NVIDIA API (Nemotron and compatible chat models) | NVIDIA_API_KEY, TOKENBRIDGE_MODEL | Adapter implemented; live request not verified |
+| OpenAI Chat Completions | OPENAI_API_KEY, TOKENBRIDGE_OPENAI_MODEL, TOKENBRIDGE_ALLOW_PAID=1 | Optional; live request not verified |
 
-## Implementation and verification status
+Select the exact model ID listed by the provider. Nemotron 3 Ultra availability and access must be confirmed in the NVIDIA catalog. No automatic paid fallback, local model inference or arbitrary API endpoint support is included.
 
-[![Rust checks](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml)
+## Coding agent compatibility
 
-The following results were confirmed in [CI run #7](https://github.com/KeygenLTD/TokenBridge/actions/runs/47353391274). The badge above tracks newer runs.
+| Client | Connection | Verification |
+| --- | --- | --- |
+| OpenAI Codex | Local MCP stdio | Intended primary client; live client test pending |
+| Claude Code | Local MCP stdio | Protocol-compatible candidate; not tested |
+| GitHub Copilot in VS Code | Local MCP stdio | Protocol-compatible candidate; not tested |
+| Other MCP clients | Local stdio | Depends on client support; not tested |
 
-| Component | Status |
-| --- | --- |
-| Rust compilation | Passed |
-| MCP stdio protocol and authorization checks | Passed |
-| Restricted patch path validation | Passed |
-| Persistent daily request quota | Passed |
-| Git worktree patch application | Passed; original source remained unchanged |
-| Docker offline compilation | Passed for the integration fixture |
-| Docker test executable | Failed in run #7: permission denied; executable tmpfs option corrected, awaiting retest |
-| NVIDIA and optional OpenAI adapters | Implemented; live API calls not verified |
-| Parallel task delegation and overlap detection | Implemented; live verification pending |
-| Codex end-to-end and token savings | Not yet verified |
+TokenBridge implements MCP tool listing and calls over stdio. It is a standalone executable, not an installed marketplace extension. The MCP protocol integration tests are separate from full client compatibility.
 
-## Design goals
+## Installation
 
-| Capability | Intended approach |
-| --- | --- |
-| Rust-native core | No required Python or Node.js runtime for the bridge |
-| Agent integration | Local MCP server; Codex first, Claude Code compatibility later |
-| External inference | NVIDIA Nemotron first; additional providers through adapters |
-| Cost control | Provider quotas, budgets, rate limits and explicit paid fallback policy |
-| Workspace isolation | Scoped paths, Git worktrees, validated patches and controlled commands |
-| Observability | Token accounting, latency, errors and task outcomes |
-| Parallel execution | Independent tasks with conflict detection |
-| Privacy | Explicit provider authorization and minimum necessary context |
-
-## Roadmap
-
-- [x] Rust core compilation and MCP stdio protocol / authorization tests
-- [ ] NVIDIA provider adapter and live API validation
-- [ ] Scoped repository context and secret filtering
-- [x] Restricted patch-path validation and Git worktree integration test
-- [ ] Complete sandbox runtime verification
-- [ ] Real compilation, test execution and diagnostics
-- [ ] Codex end-to-end integration
-- [ ] Token, latency and cost measurement against a direct-agent baseline
-- [x] Persistent daily request quota test
-- [ ] Live multi-provider routing and parallel task validation
-- [ ] Security review and first release
-
-## Security model
-
-External model output is untrusted. The bridge must enforce workspace boundaries, prevent secret leakage, restrict network and command access, and require authorization for destructive operations. Provider credentials must never be committed. Private source code must not be transmitted without an authorized provider policy.
-
-## Getting started
-
-### Build and test
+Requirements: current stable Rust (at least 1.89), Cargo and Git. Linux is the tested CI platform. Windows and macOS are not validated; use a Linux environment for the Docker test runner. The repository currently requires authorized access.
 
 ```bash
 git clone https://github.com/KeygenLTD/TokenBridge.git
@@ -92,23 +52,57 @@ cargo build --release
 cargo test --all-targets
 ```
 
-Rust 1.89+ (current stable recommended) and Git are required. The repository is private; cloning requires access. Linux, Docker and GNU timeout are required for the sandbox runner. The container integration test executes when TOKENBRIDGE_CI_TEST_IMAGE is configured.
+The executable is `target/release/tokenbridge` (with `.exe` on Windows). The server communicates via stdin/stdout rather than a web interface.
 
-Configure a local MCP server using the built executable, TOKENBRIDGE_ROOT, the authorized provider's exact model ID and a securely supplied API key. See [full setup and environment variables](docs/development.md). No credentials are required for the offline protocol tests.
+## Connect to Codex
 
-### MCP tools
+Add a local server to your Codex configuration, normally `~/.codex/config.toml`. Replace the example absolute paths and model ID with your actual values. Create the private state directory first and supply NVIDIA_API_KEY securely in the environment that launches Codex.
 
-| Tool | Action |
+```toml
+[mcp_servers.tokenbridge]
+command = "/absolute/path/TokenBridge/target/release/tokenbridge"
+env_vars = ["NVIDIA_API_KEY"]
+
+[mcp_servers.tokenbridge.env]
+TOKENBRIDGE_ROOT = "/absolute/path/your-rust-project"
+TOKENBRIDGE_MODEL = "YOUR_PUBLISHED_NVIDIA_MODEL_ID"
+TOKENBRIDGE_ALLOW_EXTERNAL = "1"
+TOKENBRIDGE_QUOTA_FILE = "/absolute/private/state/quota.log"
+TOKENBRIDGE_DAILY_CALLS = "20"
+TOKENBRIDGE_MAX_CALLS = "10"
+```
+
+Restart the client and check that the four tools are listed. Other MCP clients can register the same executable and environment using their local stdio configuration. Client references: [Codex](https://developers.openai.com/learn/docs-mcp), [Claude Code](https://code.claude.com/docs/en/overview), [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+## MCP tools
+
+| Tool | Arguments / behavior |
 | --- | --- |
-| delegate_code | Request one bounded coding task |
-| delegate_batch | Request up to four independent tasks concurrently |
-| stage_patch | Apply an approved patch to a detached Git worktree |
-| test_worktree | Compile and test the worktree in an offline Docker container |
+| delegate_code | task, files, authorize_external_transfer; optional provider (defaults to nvidia). Returns a proposed patch and usage. |
+| delegate_batch | tasks (1–4), authorize_external_transfer. Each task supplies task, files and optional provider. Returns results and overlap flag. |
+| stage_patch | patch, approved. Creates a detached Git worktree from HEAD. |
+| test_worktree | workspace, approved. Runs Cargo tests offline with a configured container image. |
 
-No automatic main-branch merge or paid provider fallback.
+Example agent instruction:
 
-## License & ownership
+> Delegate the implementation of the requested Rust function to TokenBridge using delegate_code and only the necessary source files. Review the proposed diff before staging it. Test the staged worktree if sandbox execution is configured. Do not merge without review.
 
-[GNU General Public License v3.0](LICENSE). A project by [Keygen LTD](https://keygen.ltd).
+## Optional patch and test configuration
 
-<p align="center"><sub>Built around a simple idea: use the right model for the right task.</sub></p>
+Set TOKENBRIDGE_ALLOW_PATCH=1 and TOKENBRIDGE_WORKTREES to an existing private directory outside the target repository. Enable only for trusted repositories.
+
+For test execution, install Docker and GNU timeout on Linux, configure TOKENBRIDGE_ALLOW_TEST=1 and TOKENBRIDGE_TEST_IMAGE with the digest of a trusted preloaded Rust image containing the target's dependency cache. The target must have Cargo.lock. Source files are mounted read-only, networking is disabled and resource limits are applied. See [configuration and security details](docs/development.md).
+
+## Security and limits
+
+External model output is untrusted. Explicitly authorize the selected files before transfer; secret detection is heuristic, not a guarantee. Never commit API keys. Patches are limited to regular Rust files under src/. The server does not automatically merge changes. Docker isolation is not a security guarantee; use a dedicated trusted environment. Request quotas do not constitute a monetary budget.
+
+## Verification
+
+[![Rust checks](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml)
+
+See [GitHub Actions](https://github.com/KeygenLTD/TokenBridge/actions) for actual compilation and integration-test results. Live model requests, individual MCP clients and comparative token savings are not yet verified. No production-readiness claim is made.
+
+## License
+
+[GNU GPL v3.0](LICENSE) · [Keygen LTD](https://keygen.ltd)

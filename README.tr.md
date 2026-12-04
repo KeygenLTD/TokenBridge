@@ -1,66 +1,49 @@
-<p align="center"><img src="assets/banner.tr.svg" alt="TokenBridge" width="100%"></p>
+<p align="center"><img src="assets/banner.tr.svg" alt="TokenBridge — Daha akıllı düşün, daha düşük maliyetle kodla." width="100%"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Türkçe</b> · <a href="https://keygen.ltd">Keygen LTD</a></p>
 
+<p align="center"><img alt="Rust" src="https://img.shields.io/badge/Rust-2024-orange?logo=rust"> <img alt="MCP stdio" src="https://img.shields.io/badge/MCP-stdio-0d9488"> <img alt="GPL v3" src="https://img.shields.io/badge/Lisans-GPLv3-blue"></p>
+
 # TokenBridge
 
-**Daha akıllı düşün. Daha düşük maliyetle kodla.**
+**Düşünmeyi ana ajana, kodlamayı harici modele bırak.** TokenBridge, Codex gibi kodlama ajanlarının mimari kararları ve denetimi elinde tutarken kapsamı belirli Rust kodlama görevlerini harici yapay zekâ modellerine devretmesini sağlayan yerel bir Rust MCP sunucusudur.
 
-> [!IMPORTANT]
-> Proje Geliştirme aşamasındadır. Henüz çalışır sürüm, doğrulanmış API entegrasyonu veya ölçülmüş token tasarrufu yoktur.
+![TokenBridge mimarisi](assets/architecture.tr.svg)
 
-## Amaç
+## Ne işe yarar?
 
-TokenBridge, Codex gibi ana yapay zekâ ajanlarının mimari kararları ve denetimi elinde tutarken kodlama görevlerini harici modellere devretmesini hedefleyen, Rust tabanlı yerel MCP köprüsüdür. İlk hedef NVIDIA Nemotron entegrasyonudur.
+- Seçilen kaynak dosyalarını ve görevi açıkça yetkilendirilmiş modele iletir.
+- Git yamasını, sağlayıcının bildirdiği token kullanımını ve istek süresini döndürür.
+- Dört bağımsız göreve kadar paralel kodlama ve yama çakışması tespiti sunar.
+- İncelenen Rust yamalarını ana çalışma alanını değiştirmeden ayrı Git çalışma alanına uygular.
+- Kısıtlanmış Docker ortamında çevrimdışı Cargo testlerini çalıştırır.
+- Oturumluk ve kalıcı günlük istek kotaları uygular.
 
-Ana modelin token tüketimini azaltmak hedeflenir; tamamen sıfırlanması garanti edilmez. Harici API'lerin kota, maliyet ve veri işleme koşulları geçerlidir.
+TokenBridge, Codex'in yerine geçmez ve token tüketimini sıfırlamaz. Ana ajan planlama, araç çağrıları ve inceleme için token kullanmaya devam eder. Harici modelin maliyeti sağlayıcının koşullarına bağlıdır.
 
-## Planlanan mimari
+## Desteklenen model sağlayıcıları
 
-![Codex, TokenBridge, Nemotron ve yerel çalışma alanı arasındaki planlanan iş akışı](assets/architecture.tr.svg)
+| Sağlayıcı | Yapılandırma | Durum |
+| --- | --- | --- |
+| NVIDIA API (Nemotron ve uyumlu sohbet modelleri) | NVIDIA_API_KEY, TOKENBRIDGE_MODEL | Adaptör kodlandı; canlı istek doğrulanmadı |
+| OpenAI Chat Completions | OPENAI_API_KEY, TOKENBRIDGE_OPENAI_MODEL, TOKENBRIDGE_ALLOW_PAID=1 | İsteğe bağlı; canlı istek doğrulanmadı |
 
-Codex görev ve kabul kriterlerini belirler. Köprü yalnızca gerekli bağlamı yetkilendirilmiş sağlayıcıya iletir. Modelin ürettiği yamalar doğrulanır, izole çalışma alanında uygulanır ve yetkilendirilmiş testler çalıştırılır. Ana ajana kısa sonuçlar, hata bilgileri ve kullanım ölçümleri döner.
+Sağlayıcı kataloğundaki tam model kimliğini kullanın. Nemotron 3 Ultra'nın erişilebilirliği NVIDIA kataloğundan doğrulanmalıdır. Ücretli modele otomatik geçiş, yerel model çıkarımı veya rastgele API adresi desteği bulunmaz.
 
-## Geliştirme ve doğrulama durumu
+## Hangi kodlama araçlarıyla kullanılabilir?
 
-[![Rust kontrolleri](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml)
+| Kodlama ajanı / eklentisi | Bağlantı | Doğrulama |
+| --- | --- | --- |
+| OpenAI Codex | Yerel MCP stdio | Birincil hedef; canlı istemci testi bekleniyor |
+| Claude Code | Yerel MCP stdio | Protokol açısından aday; test edilmedi |
+| VS Code / GitHub Copilot | Yerel MCP stdio | Protokol açısından aday; test edilmedi |
+| Diğer MCP istemcileri | Yerel stdio | İstemcinin desteğine bağlı; test edilmedi |
 
-Aşağıdaki sonuçlar [7 numaralı CI çalışmasında](https://github.com/KeygenLTD/TokenBridge/actions/runs/47353391274) doğrulanmıştır. Yukarıdaki rozet yeni CI çalışmalarının durumunu gösterir.
-
-| Bileşen | Durum |
-| --- | --- |
-| Rust derlemesi | Başarılı |
-| MCP stdio protokolü ve yetkilendirme | Başarılı |
-| Yama dosya yolu kontrolü | Başarılı |
-| Kalıcı günlük istek kotası | Başarılı |
-| Git çalışma alanına yama uygulama | Başarılı; orijinal kaynak değişmedi |
-| Docker içinde çevrimdışı derleme | Entegrasyon testinde başarılı |
-| Docker test dosyasını çalıştırma | 7. çalışmada izin hatası; geçici dizin seçeneği düzeltildi, yeniden test bekleniyor |
-| NVIDIA ve isteğe bağlı OpenAI adaptörleri | Kodlandı; canlı API testi bekleniyor |
-| Paralel görevler ve çakışma tespiti | Kodlandı; canlı doğrulama bekleniyor |
-| Codex entegrasyonu ve token tasarrufu | Henüz doğrulanmadı |
-
-## Geliştirme yol haritası
-
-- [x] Rust derlemesi ve MCP stdio protokol/yetkilendirme testleri
-- [ ] NVIDIA API adaptörü ve gerçek API testi
-- [ ] Dosya kapsamı ve gizli bilgi filtreleme
-- [x] Kısıtlı yama yolu doğrulama ve Git çalışma alanı entegrasyon testi
-- [ ] Konteyner çalışma ortamının tam doğrulanması
-- [ ] Gerçek derleme ve test çalıştırma
-- [ ] Codex ile uçtan uca entegrasyon
-- [ ] Token, maliyet ve gecikme karşılaştırmaları
-- [x] Kalıcı günlük istek kotası testi
-- [ ] Canlı çoklu sağlayıcı ve paralel görev doğrulaması
-- [ ] Güvenlik denetimi ve ilk sürüm
-
-## Güvenlik
-
-Harici model çıktıları güvenilir kabul edilmez. Dosya sınırları, komut izinleri, gizli bilgi koruması ve yıkıcı işlemlerde yetkilendirme uygulanması hedeflenir. Özel kaynak kodu, yetkilendirilmemiş sağlayıcılara gönderilmemelidir.
+TokenBridge, stdio üzerinden MCP araç listeleme ve çağırma işlemlerini uygular. Bağımsız bir çalıştırılabilir programdır; henüz eklenti mağazalarında yayımlanmış bir uzantı değildir. MCP protokol testleri, gerçek istemci uyumluluk testlerinden ayrıdır.
 
 ## Kurulum
 
-### Derleme ve test
+Gereksinimler: güncel kararlı Rust (en az 1.89), Cargo ve Git. CI test platformu Linux'tur. Windows ve macOS henüz doğrulanmadı; Docker test çalıştırıcısı için Linux ortamı kullanın. Özel depoyu klonlamak için yetkili erişim gerekir.
 
 ```bash
 git clone https://github.com/KeygenLTD/TokenBridge.git
@@ -69,21 +52,57 @@ cargo build --release
 cargo test --all-targets
 ```
 
-Rust 1.89 veya üzeri (güncel kararlı sürüm önerilir) ve Git gerekir. Özel depoyu klonlamak için erişim yetkisi gerekir. Konteyner çalıştırıcısı Linux, Docker ve GNU timeout gerektirir. TOKENBRIDGE_CI_TEST_IMAGE tanımlandığında konteyner entegrasyon testi de çalışır.
+Çalıştırılabilir dosya `target/release/tokenbridge` (Windows'ta `.exe`) konumundadır. Sunucu web arayüzü yerine standart giriş/çıkış üzerinden haberleşir.
 
-Derlenen programı yerel MCP sunucusu olarak tanımlayın. TOKENBRIDGE_ROOT, sağlayıcının tam model kimliği ve güvenli ortam değişkeni üzerinden API anahtarını yapılandırın. Ayrıntılar: [kurulum ve ortam değişkenleri](docs/development.md).
+## Codex'e bağlama
 
-### MCP araçları
+Genellikle `~/.codex/config.toml` konumundaki Codex yapılandırmasına yerel MCP sunucusunu ekleyin. Örnek mutlak yolları ve model kimliğini kendi değerlerinizle değiştirin. Özel durum dizinini önceden oluşturun; NVIDIA_API_KEY değerini Codex'i başlatan ortamda güvenli biçimde tanımlayın.
 
-| Araç | İşlev |
+```toml
+[mcp_servers.tokenbridge]
+command = "/absolute/path/TokenBridge/target/release/tokenbridge"
+env_vars = ["NVIDIA_API_KEY"]
+
+[mcp_servers.tokenbridge.env]
+TOKENBRIDGE_ROOT = "/absolute/path/your-rust-project"
+TOKENBRIDGE_MODEL = "YOUR_PUBLISHED_NVIDIA_MODEL_ID"
+TOKENBRIDGE_ALLOW_EXTERNAL = "1"
+TOKENBRIDGE_QUOTA_FILE = "/absolute/private/state/quota.log"
+TOKENBRIDGE_DAILY_CALLS = "20"
+TOKENBRIDGE_MAX_CALLS = "10"
+```
+
+İstemciyi yeniden başlatıp dört aracın listelendiğini kontrol edin. Diğer MCP istemcilerinde de aynı program ve ortam değişkenleri yerel stdio yapılandırmasıyla tanımlanabilir. Resmî istemci belgeleri: [Codex](https://developers.openai.com/learn/docs-mcp), [Claude Code](https://code.claude.com/docs/en/overview), [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+## MCP araçları
+
+| Araç | Parametreler ve işlev |
 | --- | --- |
-| delegate_code | Tek bir kapsamı belirlenmiş kodlama görevi |
-| delegate_batch | Dört adede kadar bağımsız paralel görev |
-| stage_patch | Onaylanmış yamayı ayrı Git çalışma alanına uygulama |
-| test_worktree | Çevrimdışı Docker ortamında derleme ve test |
+| delegate_code | task, files, authorize_external_transfer; isteğe bağlı provider (varsayılan nvidia). Yama ve kullanım bilgisi döndürür. |
+| delegate_batch | tasks (1–4), authorize_external_transfer. Her görev task, files ve isteğe bağlı provider içerir. Sonuçları ve çakışma bilgisini döndürür. |
+| stage_patch | patch, approved. HEAD üzerinden ayrı Git çalışma alanı oluşturur. |
+| test_worktree | workspace, approved. Yapılandırılmış konteynerde çevrimdışı Cargo testi çalıştırır. |
 
-Ana dala otomatik birleştirme ve ücretli sağlayıcıya otomatik geçiş yoktur.
+Örnek ajan talimatı:
+
+> İstenen Rust fonksiyonunun kodlamasını delegate_code aracılığıyla TokenBridge'e devret. Sadece gerekli kaynak dosyalarını paylaş. Yamayı incelemeden uygulama. Test ortamı yapılandırılmışsa ayrı çalışma alanında test et. İncelemeden ana dala birleştirme.
+
+## İsteğe bağlı yama ve test yapılandırması
+
+TOKENBRIDGE_ALLOW_PATCH=1 ve TOKENBRIDGE_WORKTREES değişkenini hedef deponun dışında bulunan mevcut, özel bir dizine ayarlayın. Yalnızca güvenilir depolarda etkinleştirin.
+
+Test çalıştırmak için Linux üzerinde Docker ve GNU timeout kurulu olmalıdır. TOKENBRIDGE_ALLOW_TEST=1 ve TOKENBRIDGE_TEST_IMAGE değişkenini hedef projenin bağımlılıklarını önbelleğinde bulunduran, önceden yüklenmiş güvenilir Rust imajının digest değeriyle yapılandırın. Hedefte Cargo.lock bulunmalıdır. Kaynak dosyaları salt okunur bağlanır; ağ kapalıdır ve kaynak sınırları uygulanır. Ayrıntılar: [yapılandırma ve güvenlik belgesi](docs/development.md).
+
+## Güvenlik ve sınırlar
+
+Harici model çıktısı güvenilir kabul edilmez. Dosyaları göndermeden önce yetkilendirin; gizli bilgi filtresi sezgiseldir, kesin koruma garantisi değildir. API anahtarlarını depoya eklemeyin. Yamalar src/ altındaki normal Rust dosyalarıyla sınırlandırılır. Ana dala otomatik birleştirme yapılmaz. Docker izolasyonu kesin güvenlik garantisi değildir; ayrı ve güvenilir bir ortam kullanın. İstek kotası parasal harcama sınırı değildir.
+
+## Test ve doğrulama
+
+[![Rust kontrolleri](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/KeygenLTD/TokenBridge/actions/workflows/rust.yml)
+
+Gerçek derleme ve entegrasyon testi sonuçları [GitHub Actions](https://github.com/KeygenLTD/TokenBridge/actions) üzerinden takip edilebilir. Canlı model istekleri, istemci uyumluluğu ve karşılaştırmalı token tasarrufu henüz doğrulanmamıştır. Üretim ortamına hazır olduğu iddia edilmez.
 
 ## Lisans
 
-[GNU GPL v3.0](LICENSE) — [Keygen LTD](https://keygen.ltd) projesi.
+[GNU GPL v3.0](LICENSE) · [Keygen LTD](https://keygen.ltd)
