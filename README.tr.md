@@ -7,7 +7,7 @@
 **Daha akıllı düşün. Daha düşük maliyetle kodla.**
 
 > [!IMPORTANT]
-> Proje planlama aşamasındadır. Henüz çalışır sürüm, doğrulanmış API entegrasyonu veya ölçülmüş token tasarrufu yoktur.
+> Proje Geliştirme aşamasındadır. Henüz çalışır sürüm, doğrulanmış API entegrasyonu veya ölçülmüş token tasarrufu yoktur.
 
 ## Amaç
 
@@ -44,3 +44,6 @@ Harici model çıktıları güvenilir kabul edilmez. Dosya sınırları, komut i
 ## Lisans
 
 [GNU GPL v3.0](LICENSE) — [Keygen LTD](https://keygen.ltd) projesi.
+
+
+Kurulum ve doğrulama: [geliştirme belgesi](docs/development.md). Canlı sağlayıcı, Codex ve konteyner doğrulaması henüz tamamlanmadı.

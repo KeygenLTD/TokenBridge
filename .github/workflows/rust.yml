@@ -5,8 +5,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo check --all-targets
-      - run: cargo test
+      - name: Prepare pinned offline test image
+        run: |
+          docker pull rust:1.89-slim
+          image="$(docker image inspect rust:1.89-slim --format '{{index .RepoDigests 0}}')"
+          test -n "$image"
+          echo "TOKENBRIDGE_CI_TEST_IMAGE=$image" >> "$GITHUB_ENV"
+      - run: cargo test --all-targets

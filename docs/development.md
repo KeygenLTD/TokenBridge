@@ -1,11 +1,20 @@
-# Development status
+# Development and verification
 
-Initial MCP stdio server and NVIDIA chat-completions adapter. The model ID must be supplied explicitly from the provider catalog. No automatic patch application or shell execution is enabled yet.
+Build with stable Rust 1.89 or later: cargo build --release. Run cargo test for protocol and quota tests.
 
-Build: cargo build --release
+Configure the local MCP process:
+- TOKENBRIDGE_ROOT: trusted Git repository.
+- TOKENBRIDGE_ALLOW_EXTERNAL=1: permits sending selected source and task data. Review provider privacy policies first; the heuristic secret filter is not a guarantee.
+- NVIDIA_API_KEY and TOKENBRIDGE_MODEL: secure local environment and exact published model ID.
+- TOKENBRIDGE_QUOTA_FILE: absolute path to a private local request ledger outside the repository; parent directory must exist. Daily UTC cap TOKENBRIDGE_DAILY_CALLS (default 20); per-process cap TOKENBRIDGE_MAX_CALLS (default 10). Reservations count failed requests. This is a request cap, not a monetary limit.
+- Optional OpenAI adapter: TOKENBRIDGE_ALLOW_PAID=1, OPENAI_API_KEY, TOKENBRIDGE_OPENAI_MODEL. Explicit provider selection only, no automatic paid fallback.
+- TOKENBRIDGE_ALLOW_PATCH=1 and TOKENBRIDGE_WORKTREES: existing private directory outside the trusted repository. stage_patch creates a detached worktree from HEAD, not uncommitted edits.
+- TOKENBRIDGE_ALLOW_TEST=1 and TOKENBRIDGE_TEST_IMAGE: trusted preloaded Docker image pinned by digest, with Rust and all target dependencies cached; target must contain Cargo.lock. Linux Docker and GNU timeout required. Docker isolation is not a proof of safety; run only on a dedicated trusted host.
 
-Set TOKENBRIDGE_ROOT to the authorized repository, TOKENBRIDGE_ALLOW_EXTERNAL=1 only after reviewing provider data policy, TOKENBRIDGE_MODEL to the exact provider model ID, and NVIDIA_API_KEY through a secure local environment. TOKENBRIDGE_MAX_CALLS defaults to 10 per process. This is a request cap, not a monetary budget.
+Register the compiled tokenbridge binary in Codex as a local stdio MCP server with the environment configured above. Do not put API keys in repository files or agent prompts.
 
-Register the compiled binary as a local stdio MCP server in the agent configuration. The delegate_code tool returns a proposal and provider-reported usage; it does not apply changes. Secret filtering is heuristic and does not guarantee absence of sensitive data. Review every context file before authorizing transfer.
+Tools: delegate_code returns a patch and actual provider-reported usage; delegate_batch runs up to four requests concurrently and reports output path overlaps; stage_patch applies reviewed regular Rust source changes in a separate worktree; test_worktree executes cargo test offline in the configured container. Review the returned patch and test output before manually integrating it into the main branch. No automatic merge or paid fallback.
 
-Pending: live provider validation, protocol compatibility testing, isolated patch application and test sandbox, persistent quota accounting, multi-provider routing, parallel execution, comparative benchmarks and security review.
+The local operator's explicit configuration is the authorization boundary; a boolean supplied by an agent is not human consent on its own.
+
+Verification still required: actual NVIDIA and OpenAI requests with authorized credentials, Codex client end-to-end, Docker sandbox runtime, comprehensive security review, and measured baseline token/cost savings. Provider usage is not Codex usage. No savings claim or release readiness is asserted.

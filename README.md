@@ -2,16 +2,16 @@
 
 <p align="center"><b>Keep the reasoning. Delegate the implementation.</b></p>
 <p align="center">
-  <img alt="Language: Rust (planned)" src="https://img.shields.io/badge/Language-Rust-orange?style=flat-square&amp;logo=rust">
+  <img alt="Language: Rust" src="https://img.shields.io/badge/Language-Rust-orange?style=flat-square&amp;logo=rust">
   <img alt="Protocol: MCP" src="https://img.shields.io/badge/Protocol-MCP-0d9488?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square">
-  <img alt="Status: Planning" src="https://img.shields.io/badge/Status-Planning-yellow?style=flat-square">
+  <img alt="Status: Development" src="https://img.shields.io/badge/Status-Development-yellow?style=flat-square">
 </p>
 
 <p align="center"><b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="https://keygen.ltd">Keygen LTD</a></p>
 
 > [!IMPORTANT]
-> TokenBridge is in the planning stage. No executable release, provider integration or measured token savings are available yet.
+> TokenBridge is under development. The Rust implementation is in this repository; live provider and Codex integration, sandbox runtime and measured savings remain unverified.
 
 ## Why TokenBridge?
 
@@ -62,7 +62,7 @@ External model output is untrusted. The bridge must enforce workspace boundaries
 
 ## Getting started
 
-Installation instructions will be published after the first working release. No API key is required to read or contribute to the documentation.
+See [development and setup instructions](docs/development.md). No API key is required to read the documentation or run the offline protocol tests.
 
 ## License & ownership
 
