@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.svg" alt="TokenBridge" width="100%"></p>
+<p align="center"><img src="assets/banner.tr.svg" alt="TokenBridge" width="100%"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Türkçe</b> · <a href="https://keygen.ltd">Keygen LTD</a></p>
 
@@ -17,7 +17,7 @@ Ana modelin token tüketimini azaltmak hedeflenir; tamamen sıfırlanması garan
 
 ## Planlanan mimari
 
-![Codex, TokenBridge, Nemotron ve yerel çalışma alanı arasındaki planlanan iş akışı](assets/architecture.svg)
+![Codex, TokenBridge, Nemotron ve yerel çalışma alanı arasındaki planlanan iş akışı](assets/architecture.tr.svg)
 
 Codex görev ve kabul kriterlerini belirler. Köprü yalnızca gerekli bağlamı yetkilendirilmiş sağlayıcıya iletir. Modelin ürettiği yamalar doğrulanır, izole çalışma alanında uygulanır ve yetkilendirilmiş testler çalıştırılır. Ana ajana kısa sonuçlar, hata bilgileri ve kullanım ölçümleri döner.
 
